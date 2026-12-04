@@ -11,9 +11,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Fetch source using SHA-256 Git
+      - name: Fetch SHA-256 repository
         env:
           SOURCE_SHA: ${{ github.sha }}
         run: |
@@ -25,7 +25,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Deploy static assets
+      - name: Validate deployment files
+        run: |
+          test -f wrangler.jsonc
+          test -f public/index.html
+      - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
