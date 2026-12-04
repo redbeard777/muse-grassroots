@@ -2,7 +2,7 @@ name: Sync MUSE to Hugging Face
 on:
   push:
     branches: [main]
-    paths: ['public/**', '.github/workflows/huggingface.yml']
+    paths: ['public/**', 'wasm-engine/**', '.github/workflows/huggingface.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,14 @@ jobs:
           git fetch --depth=1 origin refs/heads/main
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - name: Build and test Rust WebAssembly
+        run: |
+          cargo test --manifest-path wasm-engine/Cargo.toml
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-pack --locked
+          wasm-pack build wasm-engine --target web --release --out-dir pkg
+          mkdir -p public/wasm
+          cp wasm-engine/pkg/*.js wasm-engine/pkg/*.wasm public/wasm/
       - name: Publish public website only
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
