@@ -1,0 +1,32 @@
+name: Validate MUSE WebAssembly
+on:
+  push:
+    branches: [main]
+    paths: ['wasm-engine/**', '.github/workflows/wasm.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch SHA-256 source
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - name: Native tests
+        run: cargo test --manifest-path wasm-engine/Cargo.toml
+      - name: Build browser module
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-pack --locked
+          wasm-pack build wasm-engine --target web --release --out-dir pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muse-wasm
+          path: wasm-engine/pkg/
