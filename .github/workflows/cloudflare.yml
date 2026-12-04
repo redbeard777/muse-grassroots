@@ -25,6 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build and test Rust WebAssembly
+        run: |
+          cargo test --manifest-path wasm-engine/Cargo.toml
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-pack --locked
+          wasm-pack build wasm-engine --target web --release --out-dir pkg
+          mkdir -p public/wasm
+          cp wasm-engine/pkg/*.js wasm-engine/pkg/*.wasm public/wasm/
       - name: Validate deployment files
         run: |
           test -f wrangler.jsonc
