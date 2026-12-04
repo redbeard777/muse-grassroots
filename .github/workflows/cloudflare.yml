@@ -29,9 +29,11 @@ jobs:
         run: |
           test -f wrangler.jsonc
           test -f public/index.html
+          test -f src/index.js
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+          wranglerVersion: '4.171.0'
+          command: deploy --config wrangler.jsonc
