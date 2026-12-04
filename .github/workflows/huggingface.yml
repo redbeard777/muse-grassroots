@@ -52,6 +52,6 @@ jobs:
           api.upload_folder(
               repo_id=repo_id, repo_type="space",
               folder_path=str(root), commit_message="Sync MUSE public website",
-              allow_patterns=["index.html", "worker.js", "README.md", "wasm/**"],
+              allow_patterns=["index.html", "worker.js", "accelerator.html", "gpu-worker.js", "README.md", "wasm/**"],
           )
           PY
